@@ -1,0 +1,130 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Spare Key - Depot Bekasi</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--t:#2dccd3;--d:#073f46;--y:#ffc800;--line:#dceaec}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 'Be Vietnam Pro',system-ui,sans-serif;background:#f4f8f9;color:#14343a}
+header{background:var(--t);border-bottom:5px solid var(--y)}
+.w{max-width:1100px;margin:auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:8px}
+header img{height:72px;display:block}h1{margin:0;font-size:1.5rem;font-weight:800;color:var(--d)}
+button,input,select,textarea{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit}
+button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.96)}
+:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+.y{background:var(--y);border-color:var(--y)}.d{background:var(--d);border-color:var(--d);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 8px}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;font-weight:600;color:#527278}
+.stats b{display:block;font-size:2.2rem;font-weight:800;color:var(--d);line-height:1.2}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.cols>section{min-width:0}h2{font-size:1.1rem}
+article{background:#fff;border:1px solid var(--line);border-left:6px solid var(--t);border-radius:12px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere}
+article.late{border-left-color:#d92d20}article.soon{border-left-color:var(--y)}
+.badge{display:inline-block;margin:6px 0;padding:2px 10px;border-radius:99px;background:#dff6f7;font-size:.85rem;font-weight:600}
+.late .badge{background:#fde4e2;color:#a11d13}.soon .badge{background:#fff1bd}
+summary{cursor:pointer;font-weight:600}
+dialog{border:0;border-radius:18px;width:min(480px,94vw);padding:22px;color:inherit;box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#04292ecc;backdrop-filter:blur(5px)}
+label{display:block;margin-top:12px;font-weight:600}label>*{display:block;width:100%;font-weight:400}
+#pinDlg{width:min(360px,92vw);padding:0;overflow:hidden;text-align:center}
+#pinDlg img{width:100%;height:150px;object-fit:cover;display:block;border-bottom:5px solid var(--y)}
+#pinDlg form{padding:18px 24px 24px}#pinDlg h2{margin:0;font-size:1.25rem}
+#pinDlg input,#pinDlg button{width:100%;margin-top:12px;text-align:center}#pin{font-size:1.3rem;letter-spacing:.2em}
+#pinErr,#err{color:#b42318;font-weight:600}#msg{font-weight:600;margin-top:10px}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.top .row{width:100%}.top .row button{flex:1}}
+body{min-height:100vh;background:linear-gradient(#d9f4f4,#fbfefe 70%) fixed}
+body::after{content:"";position:fixed;right:-10px;bottom:0;width:min(760px,96vw);aspect-ratio:400/170;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 170'%3E%3Cpath fill='%23067f88' d='M10 132V106Q12 88 40 82L96 72Q140 30 192 28H270Q322 30 352 66L380 76Q392 86 390 132H352A38 38 0 0 0 276 132H128A38 38 0 0 0 52 132Z'/%3E%3Cpath fill='%23fff' d='M112 72Q148 40 192 39H205V72ZM217 39H268Q304 42 330 72H217Z'/%3E%3Crect fill='%23067f88' x='198' y='13' width='54' height='15' rx='5'/%3E%3Cg fill='%23067f88' stroke='%23fff' stroke-width='5'%3E%3Ccircle cx='90' cy='134' r='31'/%3E%3Ccircle cx='314' cy='134' r='31'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='90' cy='134' r='12'/%3E%3Ccircle cx='314' cy='134' r='12'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:.13;z-index:-1;pointer-events:none}
+</style></head><body>
+<header><div class="w top"><img src="logo.png" alt="Green SM"><h1>Spare Key - Depot Bekasi</h1>
+<div class="row"><button class="y" onclick="openForm('pinjam')">Input peminjaman</button><button class="d" onclick="openForm('kembali')">Input pengembalian</button><button onclick="localStorage.removeItem('pin');location.reload()">Keluar</button></div></div></header>
+<main class="w">
+<div class="row"><label for="bln">Bulan</label><input type="month" id="bln" onchange="render()"><button onclick="load()">Muat ulang</button></div>
+<div id="msg" role="status"></div><div class="stats" id="stats"></div>
+<div class="cols"><section><h2>Sedang dipinjam</h2><div id="aktif"></div></section><section><h2>Sudah dikembalikan</h2><div id="selesai"></div></section></div>
+</main>
+<dialog id="pinDlg" aria-labelledby="pinJudul"><img src="logo.png" alt="Green SM"><form id="pinForm"><h2 id="pinJudul">Masukkan PIN depot</h2><div>Spare Key - Depot Bekasi</div>
+<input type="password" id="pin" required autocomplete="current-password" aria-label="PIN depot"><div id="pinErr" role="alert"></div><button class="d">Masuk</button></form></dialog>
+<dialog id="dlg"><form id="f"><h2 id="judul"></h2>
+<label id="pilihBox">Pilih peminjaman<select id="pilih" onchange="isi()"></select></label>
+<label>ID Karyawan<input name="idKaryawan" required></label>
+<label>Nama<input name="nama" required></label>
+<label>Title<select name="title" required><option value="">Pilih title</option><option>Depot Director</option><option>Team Leader</option><option>Operations Supervisor</option><option>RnM</option><option>VS</option><option>Site Administrations</option><option>Other</option></select></label>
+<label>Email Karyawan<input type="email" name="email" required></label>
+<label><span id="lAlasan"></span><textarea name="alasan" required></textarea></label>
+<label>Plate Kunci<input name="plat" required></label>
+<label>Estimasi pengembalian Kunci<input type="date" name="estimasi" required></label>
+<label>Foto<input type="file" id="foto" accept="image/*" required></label>
+<p class="row"><button class="y" id="kirim"></button><button type="button" onclick="dlg.close()">Batal</button></p><div id="err" role="alert"></div></form></dialog>
+<script>
+// GANTI dengan URL Web App dari Apps Script
+const API_URL = 'https://script.google.com/macros/s/AKfycbyw4bB5Tmzcb2rMKte8zbBYZjKWKAlY7YffiWYj3balckqpk4xwsKi6BaV0g3MsMnaY/exec';
+let data=[],mode='pinjam';
+const $=id=>document.getElementById(id), f=$('f'), dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tgl=m=>m?new Date(m).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}):'-';
+const ym=m=>{if(!m)return'';const d=new Date(m);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+$('bln').value=ym(Date.now());
+let menunggu=false;
+function mintaPin(pesan){
+  const p=$('pinDlg');$('pin').value='';$('pinErr').textContent=pesan;menunggu=true;p.showModal();
+  p.onclose=()=>{if(menunggu)p.showModal()};
+  return new Promise(res=>$('pinForm').onsubmit=e=>{e.preventDefault();menunggu=false;p.close();res($('pin').value)});
+}
+async function api(body){
+  let pin=localStorage.getItem('pin'),pesan='';
+  for(;;){
+    if(!pin)pin=await mintaPin(pesan);
+    const r=await (await fetch(API_URL,{method:'POST',body:JSON.stringify({...body,pin})})).json();
+    if(r.error==='PIN salah'){localStorage.removeItem('pin');pin='';pesan='PIN salah, coba lagi.';continue}
+    if(!r.ok)throw Error(r.error);
+    localStorage.setItem('pin',pin);return r;
+  }
+}
+async function load(){
+  $('msg').textContent='Memuat data...';
+  try{data=(await api({action:'list'})).data;$('msg').textContent='';render()}
+  catch(e){$('msg').textContent='Gagal memuat: '+e.message}
+}
+function card(x){
+  const sisa=x.batas-Date.now(), out=x.status==='Kembali';
+  const [c,s]=out?['','Dikembalikan '+tgl(x.kembali)]:sisa<0?['late','Lewat batas '+Math.ceil(-sisa/36e5)+' jam']:[sisa<3*36e5?'soon':'','Sisa '+Math.ceil(sisa/36e5)+' jam'];
+  const link=(u,t)=>/^https:/.test(u)?` <a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+  return `<article class="${c}"><strong>${esc(x.nama)}</strong> (${esc(x.plat)})<div><span class="badge">${s}</span><br>Dipinjam ${tgl(x.pinjam)}</div>
+  <details><summary>Detail</summary>ID: ${esc(x.idKaryawan)}<br>Title: ${esc(x.title)}<br>Email: ${esc(x.email)}<br>Alasan: ${esc(x.alasan)}<br>Estimasi kembali: ${new Date(x.batas).toLocaleDateString('id-ID',{dateStyle:'medium'})}${out?'<br>Catatan kembali: '+esc(x.catatan):''}<br>${link(x.fotoPinjam,'Foto pinjam')}${link(x.fotoKembali,'Foto kembali')}</details></article>`;
+}
+function render(){
+  const b=$('bln').value, pj=data.filter(x=>ym(x.pinjam)===b), kb=data.filter(x=>ym(x.kembali)===b).sort((a,c)=>c.kembali-a.kembali), ak=data.filter(x=>x.status!=='Kembali').sort((a,c)=>a.batas-c.batas);
+  $('stats').innerHTML=[['Dipinjam bulan ini',pj.length],['Dikembalikan bulan ini',kb.length],['Belum kembali',ak.length],['Lewat batas',ak.filter(x=>x.batas<Date.now()).length]].map(([t,n])=>`<div>${t}<b>${n}</b></div>`).join('');
+  $('aktif').innerHTML=ak.map(card).join('')||'Tidak ada kunci yang sedang dipinjam.';
+  $('selesai').innerHTML=kb.map(card).join('')||'Belum ada pengembalian di bulan ini.';
+}
+function openForm(m){
+  mode=m;f.reset();$('err').textContent='';const k=m==='kembali';
+  $('judul').textContent=k?'Pengembalian kunci':'Peminjaman kunci';$('kirim').textContent=k?'Simpan pengembalian':'Simpan peminjaman';
+  $('lAlasan').textContent=k?'Catatan pengembalian':'Alasan Peminjaman';
+  $('pilihBox').hidden=!k;$('pilih').required=k;
+  $('pilih').innerHTML='<option value="">Pilih nama dan plate</option>'+data.filter(x=>x.status!=='Kembali').map(x=>`<option value="${esc(x.id)}">${esc(x.nama)} - ${esc(x.plat)}</option>`).join('');
+  for(const n of ['idKaryawan','nama','title','email','plat'])f[n].disabled=k;
+  f.estimasi.disabled=k;f.estimasi.parentElement.hidden=k;
+  f.estimasi.min=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  dlg.showModal();
+}
+function isi(){const x=data.find(d=>d.id===$('pilih').value)||{};for(const n of ['idKaryawan','nama','title','email','plat'])f[n].value=x[n]||''}
+async function kecilkan(file){
+  const img=await createImageBitmap(file), s=Math.min(1,1000/Math.max(img.width,img.height)), c=document.createElement('canvas');
+  c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',.7).split(',')[1];
+}
+f.onsubmit=async e=>{
+  e.preventDefault();$('kirim').disabled=true;$('err').textContent='Mengirim...';
+  try{
+    const body={action:mode,id:$('pilih').value,foto:await kecilkan($('foto').files[0])};
+    for(const n of ['idKaryawan','nama','title','email','alasan','plat'])body[n]=f[n].value.trim();
+    if(mode==='pinjam')body.estimasi=new Date(f.estimasi.value+'T23:59:59').getTime();
+    const r=await api(body);dlg.close();await load();
+    $('msg').textContent=r.emailOk?'Tersimpan dan email terkirim.':'Tersimpan, tetapi email gagal dikirim.';
+  }catch(x){$('err').textContent='Gagal: '+x.message}
+  $('kirim').disabled=false;
+};
+load();setInterval(render,60000);
+</script></body></html>
