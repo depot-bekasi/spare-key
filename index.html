@@ -53,7 +53,8 @@ body::after{content:"";position:fixed;right:-10px;bottom:0;width:min(760px,96vw)
 <label><span id="lAlasan"></span><textarea name="alasan" required></textarea></label>
 <label>Plate Kunci<input name="plat" required></label>
 <label>Estimasi pengembalian Kunci<input type="date" name="estimasi" required></label>
-<label>Foto<input type="file" id="foto" accept="image/*" required></label>
+<label>Ambil foto dari kamera<input type="file" id="kamera" accept="image/*" capture="environment" onchange="$('foto').value=''"></label>
+<label>Atau pilih dari galeri<input type="file" id="foto" accept="image/*" onchange="$('kamera').value=''"></label>
 <p class="row"><button class="y" id="kirim"></button><button type="button" onclick="dlg.close()">Batal</button></p><div id="err" role="alert"></div></form></dialog>
 <script>
 // GANTI dengan URL Web App dari Apps Script
@@ -118,7 +119,10 @@ async function kecilkan(file){
 f.onsubmit=async e=>{
   e.preventDefault();$('kirim').disabled=true;$('err').textContent='Mengirim...';
   try{
-    const body={action:mode,id:$('pilih').value,foto:await kecilkan($('foto').files[0])};
+    const body={action:mode,id:$('pilih').value,foto:''};
+    const file=$('kamera').files[0]||$('foto').files[0];
+    if(!file)throw Error('Ambil atau pilih foto dulu');
+    body.foto=await kecilkan(file);
     for(const n of ['idKaryawan','nama','title','email','alasan','plat'])body[n]=f[n].value.trim();
     if(mode==='pinjam')body.estimasi=new Date(f.estimasi.value+'T23:59:59').getTime();
     const r=await api(body);dlg.close();await load();
